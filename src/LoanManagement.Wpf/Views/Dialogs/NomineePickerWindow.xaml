@@ -1,0 +1,42 @@
+<Window x:Class="LoanManagement.Wpf.Views.Dialogs.NomineePickerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Select Nominee" Height="500" Width="760"
+        WindowStartupLocation="CenterOwner" Background="#F1F5F9">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="SearchBox"
+                     ToolTip="Search by Name, Mobile, or any word in Address"
+                     KeyDown="SearchBox_KeyDown" />
+            <Button Grid.Column="1" Content="Search"
+                    Style="{StaticResource PrimaryButtonStyle}"
+                    Click="Search_Click"
+                    Margin="8,0,0,0" />
+        </Grid>
+
+        <DataGrid x:Name="NomineesGrid" Grid.Row="1" MouseDoubleClick="NomineesGrid_MouseDoubleClick">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="160" />
+                <DataGridTextColumn Header="Age" Binding="{Binding Age}" Width="60" />
+                <DataGridTextColumn Header="Father / Husband" Binding="{Binding FatherHusband}" Width="150" />
+                <DataGridTextColumn Header="Mobile" Binding="{Binding Mobile}" Width="120" />
+                <DataGridTextColumn Header="Address" Binding="{Binding Address}" Width="*" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Select Nominee" Style="{StaticResource PrimaryButtonStyle}" Click="Select_Click" Margin="0,0,8,0" />
+            <Button Content="Cancel" Style="{StaticResource SecondaryButtonStyle}" Click="Cancel_Click" />
+        </StackPanel>
+    </Grid>
+</Window>

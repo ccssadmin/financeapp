@@ -1,0 +1,140 @@
+<UserControl x:Class="LoanManagement.Wpf.Views.NomineeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:helpers="clr-namespace:LoanManagement.Wpf.Helpers">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="400" />
+            <ColumnDefinition Width="12" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Entry Form -->
+        <Border Style="{StaticResource CardBorderStyle}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
+                <StackPanel>
+                    <TextBlock Text="Nominee Entry" Style="{StaticResource SectionHeaderStyle}" />
+
+                    <TextBlock Text="Name *" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="120" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Age" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox Text="{Binding AgeText, UpdateSourceTrigger=PropertyChanged}" helpers:NumericInputBehavior.Mode="Integer" MaxLength="3" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Mobile" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox Text="{Binding Mobile, UpdateSourceTrigger=PropertyChanged}" helpers:NumericInputBehavior.Mode="Integer" MaxLength="10" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="Father / Husband" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBox Text="{Binding FatherHusband, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+
+                    <TextBlock Text="Address *" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBox Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}"
+                             AcceptsReturn="True" TextWrapping="Wrap" Height="64"
+                             VerticalContentAlignment="Top" Margin="0,0,0,10" />
+
+                    <TextBlock Text="Photo" Style="{StaticResource FieldLabelStyle}" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="110" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Width="110" Height="110" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Background="#F8FAFC">
+                            <Grid>
+                                <TextBlock Text="No Photo" Foreground="#94A3B8" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Visibility="{Binding PhotoPath, Converter={StaticResource NullOrEmptyToVisibilityInvert}}" />
+                                <Image Source="{Binding PhotoPath, Converter={StaticResource FilePathToImage}}" Stretch="UniformToFill" />
+                            </Grid>
+                        </Border>
+                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                            <Button Content="Camera Capture" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding CapturePhotoCommand}" Margin="0,0,0,6" />
+                            <Button Content="Browse Photo" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding BrowsePhotoCommand}" Margin="0,0,0,6" />
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="View" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ViewPhotoCommand}"
+                                        Visibility="{Binding PhotoPath, Converter={StaticResource NullOrEmptyToVisibility}}" Margin="0,0,6,0" />
+                                <Button Content="Clear" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ClearPhotoCommand}"
+                                        Visibility="{Binding PhotoPath, Converter={StaticResource NullOrEmptyToVisibility}}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="Doc 1" Style="{StaticResource FieldLabelStyle}" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox IsReadOnly="True" Background="#F8FAFC"
+                                 Text="{Binding Doc1Path, Converter={StaticResource FileNameOnly}, Mode=OneWay}" />
+                        <Button Grid.Column="1" Content="Browse" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding BrowseDoc1Command}" Margin="6,0,0,0" />
+                        <Button Grid.Column="2" Content="View" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ViewDoc1Command}"
+                                Visibility="{Binding Doc1Path, Converter={StaticResource NullOrEmptyToVisibility}}" Margin="6,0,0,0" />
+                        <Button Grid.Column="3" Content="X" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ClearDoc1Command}"
+                                Visibility="{Binding Doc1Path, Converter={StaticResource NullOrEmptyToVisibility}}" Margin="6,0,0,0" />
+                    </Grid>
+
+                    <TextBlock Text="Remarks" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBox Text="{Binding Remarks, UpdateSourceTrigger=PropertyChanged}"
+                             AcceptsReturn="True" TextWrapping="Wrap" Height="56"
+                             VerticalContentAlignment="Top" Margin="0,0,0,14" />
+
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="New" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding NewRecordCommand}" Margin="0,0,8,0" />
+                        <Button Content="Save" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding SaveCommand}" Margin="0,0,8,0" />
+                        <Button Content="Delete" Style="{StaticResource DangerButtonStyle}" Command="{Binding DeleteCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <!-- Listing -->
+        <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Text="Nominee Directory" Style="{StaticResource SectionHeaderStyle}" />
+
+                <Grid Grid.Row="1" Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Search by Name, Mobile, or any word in Address">
+                        <TextBox.InputBindings>
+                            <KeyBinding Key="Return" Command="{Binding SearchCommand}" />
+                        </TextBox.InputBindings>
+                    </TextBox>
+                    <Button Grid.Column="1" Content="Search" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding SearchCommand}" Margin="8,0,0,0" />
+                </Grid>
+
+                <DataGrid Grid.Row="2" ItemsSource="{Binding Nominees}" SelectedItem="{Binding SelectedNominee}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="150" />
+                        <DataGridTextColumn Header="Age" Binding="{Binding Age}" Width="55" />
+                        <DataGridTextColumn Header="Father / Husband" Binding="{Binding FatherHusband}" Width="130" />
+                        <DataGridTextColumn Header="Mobile" Binding="{Binding Mobile}" Width="115" />
+                        <DataGridTextColumn Header="Address" Binding="{Binding Address}" Width="*" />
+                        <DataGridTextColumn Header="Remarks" Binding="{Binding Remarks}" Width="140" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

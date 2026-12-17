@@ -1,0 +1,393 @@
+<UserControl x:Class="LoanManagement.Wpf.Views.ReceiptsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:helpers="clr-namespace:LoanManagement.Wpf.Helpers">
+    <TabControl>
+        <!-- Tab 1: Payment Collection & Receipt Generation -->
+        <TabItem Header="Collect Payment &amp; Receipt">
+            <Grid Margin="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="300" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Left: Search + Customer Details + Photo -->
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="190" />
+                        <RowDefinition Height="12" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="Search Customer / Loan" Style="{StaticResource SectionHeaderStyle}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                         ToolTip="Search by Customer Name, Loan No, or Mobile No">
+                                    <TextBox.InputBindings>
+                                        <KeyBinding Key="Return" Command="{Binding SearchCustomersCommand}" />
+                                    </TextBox.InputBindings>
+                                </TextBox>
+                                <Button Grid.Column="1" Content="Search" Style="{StaticResource PrimaryButtonStyle}"
+                                        Command="{Binding SearchCustomersCommand}" Margin="6,0,0,0" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Row="1" Style="{StaticResource CardBorderStyle}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="Matching Customers" Style="{StaticResource SectionHeaderStyle}" />
+                            <DataGrid Grid.Row="1" ItemsSource="{Binding MatchingCustomers}" SelectedItem="{Binding SelectedCustomer}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="ID" Binding="{Binding CustomerId}" Width="70" />
+                                    <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" />
+                                    <DataGridTextColumn Header="Mobile" Binding="{Binding Mobile1}" Width="95" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Row="3" Style="{StaticResource CardBorderStyle}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <TextBlock Text="Customer Information" Style="{StaticResource SectionHeaderStyle}" />
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="96" />
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="96" Height="96" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Background="#F8FAFC">
+                                        <Grid>
+                                            <TextBlock Text="No Photo" Foreground="#94A3B8" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                       Visibility="{Binding SelectedCustomer.PhotoPath, Converter={StaticResource NullOrEmptyToVisibilityInvert}}" />
+                                            <Image Source="{Binding SelectedCustomer.PhotoPath, Converter={StaticResource FilePathToImage}}" Stretch="UniformToFill" />
+                                        </Grid>
+                                    </Border>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="{Binding SelectedCustomer.CustomerId}" FontWeight="Bold" Foreground="#2563EB" />
+                                        <TextBlock Text="{Binding SelectedCustomer.Name}" FontSize="16" FontWeight="Bold" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding SelectedCustomer.Mobile1, StringFormat='Mobile 1: {0}'}" Margin="0,4,0,0" />
+                                        <TextBlock Text="{Binding SelectedCustomer.Mobile2, StringFormat='Mobile 2: {0}'}" />
+                                        <TextBlock Text="{Binding SelectedCustomer.NomineeName, StringFormat='Nominee: {0}'}" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="Permanent Address" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBlock Text="{Binding SelectedCustomer.PermanentAddress}" TextWrapping="Wrap" Margin="0,0,0,8" />
+
+                                <TextBlock Text="Temp Address" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBlock Text="{Binding SelectedCustomer.TempAddress}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+
+                <!-- Right: Customer Loans, Summary, Payment Entry & History -->
+                <Grid Grid.Column="2">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="155" />
+                        <RowDefinition Height="12" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="12" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- All Loans for Customer -->
+                    <Border Style="{StaticResource CardBorderStyle}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="Customer Loans (Select a loan)" Style="{StaticResource SectionHeaderStyle}" />
+                            <DataGrid Grid.Row="1" ItemsSource="{Binding CustomerLoans}" SelectedItem="{Binding SelectedLoanSummary}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Loan No" Binding="{Binding LoanNo}" Width="Auto" MinWidth="72" />
+                                    <DataGridTextColumn Header="Plan" Binding="{Binding PlanName}" Width="Auto" MinWidth="60" />
+                                    <DataGridTextColumn Header="Loan Date" Binding="{Binding LoanDate, StringFormat=dd-MM-yyyy}" Width="Auto" MinWidth="85" />
+                                    <DataGridTextColumn Header="Loan Amt" Binding="{Binding LoanAmount, StringFormat=N2}" Width="*" />
+                                    <DataGridTextColumn Header="Installment" Binding="{Binding InstallmentAmount, StringFormat=N2}" Width="*" />
+                                    <DataGridTextColumn Header="Total Paid" Binding="{Binding TotalPaidAmount, StringFormat=N2}" Width="*" />
+                                    <DataGridTextColumn Header="Pending" Binding="{Binding PendingAmount, StringFormat=N2}" Width="*" />
+                                    <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="Auto" MinWidth="68" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </Border>
+
+                    <!-- Summary + Payment Form -->
+                    <Border Grid.Row="2" Style="{StaticResource CardBorderStyle}">
+                        <StackPanel>
+                            <UniformGrid Columns="5" Margin="0,0,0,10">
+                                <Border Background="#EFF6FF" CornerRadius="6" Padding="10" Margin="0,0,6,0">
+                                    <StackPanel>
+                                        <TextBlock Text="Loan Amount" FontSize="11" Foreground="#475569" />
+                                        <TextBlock Text="{Binding SelectedLoanSummary.LoanAmount, StringFormat=N2}" FontSize="16" FontWeight="Bold" Foreground="#1E3A5F" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="#ECFDF5" CornerRadius="6" Padding="10" Margin="0,0,6,0">
+                                    <StackPanel>
+                                        <TextBlock Text="Total Paid" FontSize="11" Foreground="#475569" />
+                                        <TextBlock Text="{Binding SelectedLoanSummary.TotalPaidAmount, StringFormat=N2}" FontSize="16" FontWeight="Bold" Foreground="#15803D" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="#FEF2F2" CornerRadius="6" Padding="10" Margin="0,0,6,0">
+                                    <StackPanel>
+                                        <TextBlock Text="Pending Amount" FontSize="11" Foreground="#475569" />
+                                        <TextBlock Text="{Binding SelectedLoanSummary.PendingAmount, StringFormat=N2}" FontSize="16" FontWeight="Bold" Foreground="#DC2626" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="#FFFBEB" CornerRadius="6" Padding="10" Margin="0,0,6,0">
+                                    <StackPanel>
+                                        <TextBlock Text="Late Fee Paid" FontSize="11" Foreground="#475569" />
+                                        <TextBlock Text="{Binding SelectedLoanSummary.TotalLateFeePaid, StringFormat=N2}" FontSize="16" FontWeight="Bold" Foreground="#B45309" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="#F8FAFC" CornerRadius="6" Padding="10">
+                                    <StackPanel>
+                                        <TextBlock Text="Next Due Date" FontSize="11" Foreground="#475569" />
+                                        <TextBlock Text="{Binding SelectedLoanSummary.NextDueDate, StringFormat=dd-MM-yyyy}" FontSize="16" FontWeight="Bold" Foreground="#0F172A" />
+                                    </StackPanel>
+                                </Border>
+                            </UniformGrid>
+
+                            <TextBlock Text="{Binding OverdueStatusMessage}"
+                                       Foreground="#DC2626" FontWeight="SemiBold" Margin="0,0,0,8"
+                                       Visibility="{Binding OverdueStatusMessage, Converter={StaticResource NullOrEmptyToVisibility}}" />
+
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="8" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="130" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="95" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel>
+                                        <TextBlock Text="Payment Date" Style="{StaticResource FieldLabelStyle}" />
+                                        <DatePicker SelectedDate="{Binding PaymentDate}" SelectedDateFormat="Short" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Mode *" Style="{StaticResource FieldLabelStyle}" />
+                                        <ComboBox ItemsSource="{Binding PaymentAccounts}"
+                                                  SelectedItem="{Binding SelectedPaymentAccount}"
+                                                  DisplayMemberPath="AccountName" />
+                                    </StackPanel>
+
+                                    <CheckBox Grid.Column="4"
+                                              Content="Breakup"
+                                              IsChecked="{Binding IsPaymentBreakup}"
+                                              VerticalAlignment="Bottom"
+                                              Margin="0,0,0,4"
+                                              ToolTip="Split payment across Cash, GPay, and Bank" />
+
+                                    <StackPanel Grid.Column="6">
+                                        <TextBlock Text="CASH Amt" Style="{StaticResource FieldLabelStyle}" />
+                                        <TextBox Text="{Binding CashAmountText, UpdateSourceTrigger=PropertyChanged}"
+                                                 helpers:NumericInputBehavior.Mode="Decimal2"
+                                                 IsEnabled="{Binding IsCashEnabled}" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="8">
+                                        <TextBlock Text="GPAY Amt" Style="{StaticResource FieldLabelStyle}" />
+                                        <TextBox Text="{Binding GpayAmountText, UpdateSourceTrigger=PropertyChanged}"
+                                                 helpers:NumericInputBehavior.Mode="Decimal2"
+                                                 IsEnabled="{Binding IsGpayEnabled}" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="10">
+                                        <TextBlock Text="BANK Amt" Style="{StaticResource FieldLabelStyle}" />
+                                        <TextBox Text="{Binding BankAmountText, UpdateSourceTrigger=PropertyChanged}"
+                                                 helpers:NumericInputBehavior.Mode="Decimal2"
+                                                 IsEnabled="{Binding IsBankEnabled}" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="12">
+                                        <TextBlock Text="Total Amt (Auto)" Style="{StaticResource FieldLabelStyle}" />
+                                        <TextBox Text="{Binding TotalAmountDisplay, Mode=OneWay}"
+                                                 IsReadOnly="True"
+                                                 Background="#ECFDF5"
+                                                 FontWeight="Bold" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Grid.Row="2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel>
+                                        <TextBlock Text="Late Fee" Style="{StaticResource FieldLabelStyle}" />
+                                        <TextBox Text="{Binding LateFeeText, UpdateSourceTrigger=PropertyChanged}"
+                                                 helpers:NumericInputBehavior.Mode="Decimal2" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Remarks" Style="{StaticResource FieldLabelStyle}" />
+                                        <TextBox Text="{Binding Remarks, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+
+                                    <Button Grid.Column="4"
+                                            Content="Pay &amp; Generate Receipt"
+                                            Style="{StaticResource PrimaryButtonStyle}"
+                                            VerticalAlignment="Bottom"
+                                            Command="{Binding RecordPaymentCommand}" />
+                                </Grid>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Payment History & Schedule -->
+                    <Grid Grid.Row="4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.15*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Style="{StaticResource CardBorderStyle}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Payment History" Style="{StaticResource SectionHeaderStyle}" VerticalAlignment="Center" Margin="0" />
+                                    <Button Grid.Column="2"
+                                            Content="Reprint Receipt"
+                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            Command="{Binding ReprintSelectedLoanReceiptCommand}" />
+                                </Grid>
+                                <DataGrid Grid.Row="1" ItemsSource="{Binding LoanReceipts}" SelectedItem="{Binding SelectedLoanReceipt}">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Receipt" Binding="{Binding ReceiptNo}" Width="Auto" MinWidth="68" />
+                                        <DataGridTextColumn Header="Date" Binding="{Binding PaymentDate, StringFormat=dd-MM-yyyy}" Width="Auto" MinWidth="78" />
+                                        <DataGridTextColumn Header="Mode" Binding="{Binding PaymentMode}" Width="Auto" MinWidth="48" />
+                                        <DataGridTextColumn Header="CASH" Binding="{Binding CashAmount, StringFormat=N2}" Width="*" />
+                                        <DataGridTextColumn Header="GPAY" Binding="{Binding GpayAmount, StringFormat=N2}" Width="*" />
+                                        <DataGridTextColumn Header="BANK" Binding="{Binding BankAmount, StringFormat=N2}" Width="*" />
+                                        <DataGridTextColumn Header="Late Fee" Binding="{Binding LateFee, StringFormat=N2}" Width="Auto" MinWidth="58" />
+                                        <DataGridTextColumn Header="Total" Binding="{Binding TotalAmount, StringFormat=N2}" Width="*" />
+                                        <DataGridTextColumn Header="Balance" Binding="{Binding BalanceAfterPayment, StringFormat=N2}" Width="*" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Grid>
+                        </Border>
+
+                        <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="Installment Schedule" Style="{StaticResource SectionHeaderStyle}" />
+                                <DataGrid Grid.Row="1" ItemsSource="{Binding LoanInstallments}">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="#" Binding="{Binding InstallmentNo}" Width="Auto" MinWidth="36" />
+                                        <DataGridTextColumn Header="Due Date" Binding="{Binding DueDate, StringFormat=dd-MM-yyyy}" Width="Auto" MinWidth="78" />
+                                        <DataGridTextColumn Header="Due" Binding="{Binding DueAmount, StringFormat=N2}" Width="*" />
+                                        <DataGridTextColumn Header="Paid" Binding="{Binding PaidAmount, StringFormat=N2}" Width="*" />
+                                        <DataGridTextColumn Header="Pending" Binding="{Binding PendingAmount, StringFormat=N2}" Width="*" />
+                                        <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="Auto" MinWidth="64" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </TabItem>
+
+        <!-- Tab 2: Historical Receipts Reprint Anytime -->
+        <TabItem Header="Historical Receipts (Reprint)">
+            <Border Style="{StaticResource CardBorderStyle}" Margin="8">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Margin="0,0,0,8">
+                        <TextBlock Text="Previously Paid Receipts" Style="{StaticResource SectionHeaderStyle}" />
+                        <Button Content="Print / Reprint Receipt"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                HorizontalAlignment="Right"
+                                Command="{Binding ReprintHistoricalReceiptCommand}" />
+                    </Grid>
+
+                    <Grid Grid.Row="1" Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Text="{Binding ReceiptHistorySearchText, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="Search by Receipt No, Customer Name, Loan No, or Mobile No">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Return" Command="{Binding SearchHistoricalReceiptsCommand}" />
+                            </TextBox.InputBindings>
+                        </TextBox>
+                        <Button Grid.Column="1" Content="Search Receipts" Style="{StaticResource PrimaryButtonStyle}"
+                                Command="{Binding SearchHistoricalReceiptsCommand}" Margin="8,0,0,0" />
+                    </Grid>
+
+                    <DataGrid Grid.Row="2" ItemsSource="{Binding AllReceipts}" SelectedItem="{Binding SelectedHistoricalReceipt}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Receipt No" Binding="{Binding ReceiptNo}" Width="95" />
+                            <DataGridTextColumn Header="Date" Binding="{Binding PaymentDate, StringFormat=dd-MM-yyyy}" Width="95" />
+                            <DataGridTextColumn Header="Customer ID" Binding="{Binding ReceiptCustomerId}" Width="85" />
+                            <DataGridTextColumn Header="Customer Name" Binding="{Binding ReceiptCustomerName}" Width="150" />
+                            <DataGridTextColumn Header="Mobile" Binding="{Binding ReceiptCustomerMobile}" Width="105" />
+                            <DataGridTextColumn Header="Loan No" Binding="{Binding ReceiptLoanNo}" Width="85" />
+                            <DataGridTextColumn Header="Mode" Binding="{Binding PaymentMode}" Width="65" />
+                            <DataGridTextColumn Header="CASH" Binding="{Binding CashAmount, StringFormat=N2}" Width="80" />
+                            <DataGridTextColumn Header="GPAY" Binding="{Binding GpayAmount, StringFormat=N2}" Width="80" />
+                            <DataGridTextColumn Header="BANK" Binding="{Binding BankAmount, StringFormat=N2}" Width="80" />
+                            <DataGridTextColumn Header="Late Fee" Binding="{Binding LateFee, StringFormat=N2}" Width="75" />
+                            <DataGridTextColumn Header="Total" Binding="{Binding TotalAmount, StringFormat=N2}" Width="90" />
+                            <DataGridTextColumn Header="Balance" Binding="{Binding BalanceAfterPayment, StringFormat=N2}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Border>
+        </TabItem>
+    </TabControl>
+</UserControl>

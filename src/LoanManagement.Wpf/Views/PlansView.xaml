@@ -1,0 +1,52 @@
+<UserControl x:Class="LoanManagement.Wpf.Views.PlansView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:helpers="clr-namespace:LoanManagement.Wpf.Helpers">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="380" />
+            <ColumnDefinition Width="16" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Style="{StaticResource CardBorderStyle}">
+            <StackPanel>
+                <TextBlock Text="Plan Entry" Style="{StaticResource SectionHeaderStyle}" />
+
+                <TextBlock Text="Name *" Style="{StaticResource FieldLabelStyle}" />
+                <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" />
+
+                <TextBlock Text="ROI" Style="{StaticResource FieldLabelStyle}" />
+                <TextBox Text="{Binding RoiText, UpdateSourceTrigger=PropertyChanged}" helpers:NumericInputBehavior.Mode="Decimal4" Margin="0,0,0,12" />
+
+                <TextBlock Text="Duration" Style="{StaticResource FieldLabelStyle}" />
+                <TextBox Text="{Binding DurationText, UpdateSourceTrigger=PropertyChanged}" helpers:NumericInputBehavior.Mode="Integer" Margin="0,0,0,18" />
+
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="New" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding NewRecordCommand}" Margin="0,0,8,0" />
+                    <Button Content="Save" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding SaveCommand}" Margin="0,0,8,0" />
+                    <Button Content="Delete" Style="{StaticResource DangerButtonStyle}" Command="{Binding DeleteCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Text="Plans Listing" Style="{StaticResource SectionHeaderStyle}" />
+
+                <DataGrid Grid.Row="1" ItemsSource="{Binding Plans}" SelectedItem="{Binding SelectedPlan}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" />
+                        <DataGridTextColumn Header="ROI" Binding="{Binding Roi, StringFormat=0.####}" Width="140" />
+                        <DataGridTextColumn Header="Duration" Binding="{Binding Duration}" Width="140" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

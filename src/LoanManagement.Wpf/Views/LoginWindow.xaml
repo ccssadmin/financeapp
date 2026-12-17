@@ -1,0 +1,57 @@
+<Window x:Class="LoanManagement.Wpf.Views.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Sign In — Loan Management System"
+        Height="455" Width="460"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        Background="#F1F5F9"
+        FontSize="12">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="12" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="12" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Text="LOAN MANAGEMENT SYSTEM" FontSize="18" FontWeight="Bold" Foreground="#0F172A" />
+            <TextBlock Text="Sign in to continue" Foreground="#64748B" Margin="0,2,0,0" />
+        </StackPanel>
+
+        <!-- License / Trial Banner -->
+        <Border x:Name="LicenseBanner" Grid.Row="2" Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="6" Padding="10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="LicenseStatusText" TextWrapping="Wrap" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#1E3A5F" />
+                <Button Grid.Column="2" Content="License Key" Style="{StaticResource SecondaryButtonStyle}" Click="OpenLicense_Click" />
+            </Grid>
+        </Border>
+
+        <!-- Login Card -->
+        <Border Grid.Row="4" Style="{StaticResource CardBorderStyle}">
+            <StackPanel>
+                <TextBlock Text="Username *" Style="{StaticResource FieldLabelStyle}" />
+                <TextBox x:Name="UsernameBox" Text="admin" Margin="0,0,0,10" />
+
+                <TextBlock Text="Password *" Style="{StaticResource FieldLabelStyle}" />
+                <PasswordBox x:Name="PasswordBox" Padding="6,4" MinHeight="26" Margin="0,0,0,8" KeyDown="PasswordBox_KeyDown" />
+
+                <TextBlock x:Name="ErrorText" Foreground="#DC2626" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8" Visibility="Collapsed" />
+
+                <Button x:Name="SignInButton" Content="Sign In" Style="{StaticResource PrimaryButtonStyle}" Click="SignIn_Click" Margin="0,4,0,10" />
+
+                <TextBlock Text="Default: admin / admin123  |  user / user123" Foreground="#94A3B8" FontSize="11" HorizontalAlignment="Center" />
+                <TextBlock Text="Powered by Crest Climbers Software Solutions Pvt. Ltd. &amp; Integ Technologies"
+                           Foreground="#64748B" FontSize="9.5" FontWeight="SemiBold"
+                           TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,8,0,0" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
